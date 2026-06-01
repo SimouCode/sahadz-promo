@@ -256,7 +256,7 @@
 </head>
 <body>
 
-<div class="hint" id="hint">اضغط ▶ للتشغيل — أخفِ هذا الشريط أثناء التسجيل (زر H)</div>
+<div class="hint" id="hint">اضغط ▶ للتشغيل — لإخفاء الأزرار: زر H أو نقرة مزدوجة على الهاتف</div>
 
 <div class="stage" id="stage">
   <div class="blob b1"></div>
@@ -682,14 +682,31 @@ function play(){
 
 document.getElementById('playBtn').onclick=play;
 document.getElementById('replayBtn').onclick=play;
-// keyboard: H hides hint+controls for clean recording, Space plays
+
+// Toggle the on-screen UI (hint + player controls). Works on desktop & mobile.
+let uiHidden=false;
+function toggleUI(){
+  uiHidden=!uiHidden;
+  const d=uiHidden?'none':'';
+  const hint=document.getElementById('hint'); if(hint) hint.style.display=uiHidden?'none':'';
+  const pc=document.querySelector('.player-ctrl'); if(pc) pc.style.display=d;
+}
+
+// Desktop: H hides UI, Space plays
 document.addEventListener('keydown',e=>{
-  if(e.key.toLowerCase()==='h'){
-    document.getElementById('hint').style.display='none';
-    document.querySelector('.player-ctrl').style.display='none';
-  }
+  if(e.key.toLowerCase()==='h'){ toggleUI(); }
   if(e.key===' '){e.preventDefault();play();}
 });
+
+// Mobile: double-tap anywhere to hide/show the UI (no keyboard needed)
+let lastTap=0;
+document.addEventListener('touchend',e=>{
+  const now=Date.now();
+  if(now-lastTap<350){ e.preventDefault(); toggleUI(); }
+  lastTap=now;
+},{passive:false});
+// Desktop double-click also toggles
+document.addEventListener('dblclick',toggleUI);
 </script>
 </body>
 </html>
